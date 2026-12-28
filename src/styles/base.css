@@ -1,0 +1,61 @@
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+@import './tokens.css';
+
+/* Elements */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-padding-top: calc(var(--header) + var(--space-4)); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--text-m) / 1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h1 { font-size: var(--text-xxl); letter-spacing: -0.03em; }
+p { text-wrap: pretty; }
+img, svg { display: block; max-width: 100%; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration-color: var(--red); text-decoration-thickness: 0.1em; text-underline-offset: 0.2em; }
+a:hover { color: var(--red); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+::selection { background: var(--red); color: var(--paper); }
+
+/* Shared pieces */
+.wrap { width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; }
+.mono { font-family: var(--mono); font-size: var(--text-s); }
+.muted { color: var(--muted); }
+.lead { font-size: var(--text-l); }
+
+/* The red ">" of a command line. */
+.prompt { color: var(--red); font-weight: 800; }
+
+.button {
+  font: 500 var(--text-s) / 1 var(--mono);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+}
+.button:hover { border-color: var(--red); color: var(--red); }
+
+/* A listing: <b> is highlighted, <i> is a comment. */
+.code { padding: var(--space-3); overflow-x: auto; background: var(--wash); border-left: 2px solid var(--red); line-height: 1.7; }
+.code code { font: inherit; }
+.code b { color: var(--red); font-weight: 700; }
+.code i { color: var(--muted); font-style: normal; }
+
+/* Text written in Markdown */
+.prose { max-width: var(--measure); }
+.prose > * + * { margin-top: var(--space-3); }
+.prose > h2 { margin-top: var(--space-5); font-size: var(--text-l); }
+.prose pre { padding: var(--space-3); overflow-x: auto; border-left: 2px solid var(--red); }
+.prose code { font-family: var(--mono); font-size: 0.9em; }
+.prose ul { list-style: disc; padding-left: 1.2em; }
+
+/* For keyboards and screen readers */
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: var(--space-3); top: var(--space-3); z-index: 20; background: var(--paper); padding: var(--space-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

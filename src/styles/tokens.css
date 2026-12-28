@@ -1,0 +1,68 @@
+/*
+  The design system in variables. Components use these and never raw colors or type sizes.
+  See src/internal/design.astro.
+
+  Media queries cannot read variables, so the three breakpoints are written out where they are used:
+    34rem  phones: content stacks
+    50rem  the header has two rows, the hero stacks and rows have one column
+    60rem  the lane beside the text is narrow and its titles stand upright
+*/
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #16191f;
+  --muted: #59606c;
+  --rule: #cfd3da;
+  --wash: #f6f6f4;
+
+  /* One accent: uncertainty, samples, prompts and links. */
+  --red: #c8202f;
+
+  /* Gaussian process figure */
+  --gp-mean: #000000;
+  --gp-sample: var(--red);
+  --gp-band: color-mix(in srgb, var(--red) 13%, var(--paper));
+
+  /* Fastest sector. Only for the sector dots. */
+  --purple: #9b27d6;
+
+  --sans: 'Inter Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --text-s: 0.875rem;
+  --text-m: 1.0625rem;
+  --text-l: 1.375rem;
+  --text-xl: clamp(1.6rem, 1.3rem + 1.3vw, 2.25rem);
+  --text-xxl: clamp(2.5rem, 1.8rem + 3.2vw, 4.25rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 7rem;
+
+  --page: 70rem;
+  --measure: 38rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header: 4rem;
+}
+
+@media (width < 50rem) {
+  :root { --header: 6rem; }
+}
+
+/* On a dark page a black mean would vanish, so it becomes the lightest ink. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #111317;
+  --ink: #eceef1;
+  --muted: #a0a7b3;
+  --rule: #343942;
+  --wash: #191c21;
+  --red: #ff5a64;
+  --purple: #c77dff;
+  --gp-mean: #ffffff;
+  --gp-band: color-mix(in srgb, var(--red) 17%, var(--paper));
+}

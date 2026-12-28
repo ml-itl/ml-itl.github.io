@@ -1,0 +1,24 @@
+/* How drawings look: flat red, ink lines, rings. The same language as the figure. */
+.drawing { overflow: visible; }
+.drawing .body { fill: var(--red); }
+.drawing .tire { fill: var(--ink); }
+.drawing .arm { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.drawing .spine { fill: none; stroke: var(--paper); stroke-width: 1.5; stroke-linecap: round; opacity: 0.7; }
+.drawing .helmet { fill: var(--paper); }
+.drawing .arms { fill: none; stroke: var(--red); stroke-width: 3.5; stroke-linecap: round; }
+.drawing .head { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+
+/* Sector dots: an empty ring, then purple. */
+.dots { display: flex; gap: 4px; }
+.dots i { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.dots [data-done] { border-color: var(--purple); background: var(--purple); }
+@keyframes sector {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 var(--purple); }
+  20% { transform: scale(1.5); }
+  100% { transform: scale(1); box-shadow: 0 0 0 14px transparent; }
+}
+@media (width >= 60rem) { .dots { gap: 8px; } .dots i { width: 16px; height: 16px; } }
+@media (prefers-reduced-motion: no-preference) { .dots [data-done] { animation: sector 1.2s ease-out; } }
+
+/* The start line. */
+.checkers { height: 12px; background: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%) 0 0 / 12px 12px; }
