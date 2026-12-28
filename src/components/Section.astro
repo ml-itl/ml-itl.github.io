@@ -1,0 +1,52 @@
+---
+import '../styles/drawing.css';
+import type { Stage } from '../lib/tow/tow';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Its place in the race. Only for sections inside <TowCar>, which tows their titles. */
+  stage?: Stage;
+}
+const { id, title, stage } = Astro.props;
+---
+
+<section id={id} class="wrap" data-stage={stage} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}><span class="prompt" aria-hidden="true">&gt;</span>{title}</h2>
+  <div><slot /></div>
+  {stage === 'start' && <div class="start-line checkers" aria-hidden="true" />}
+</section>
+
+<style>
+  section { --pad: var(--space-6); padding-block: var(--pad); border-top: 1px solid var(--rule); display: grid; gap: var(--space-5); }
+  h2 { font: 700 var(--text-xl) / 1.1 var(--mono); letter-spacing: -0.02em; }
+  .prompt { font-size: 1.3em; margin-inline-end: 0.35em; line-height: 0; }
+  @media (width >= 60rem) {
+    section { --pad: var(--space-7); grid-template-columns: 16rem 1fr; }
+    h2 { position: sticky; top: calc(var(--header) + var(--space-4)); align-self: start; }
+  }
+
+  /* Towed titles rest just above the car, share one center line, the lane, and cover the dashes behind them. */
+  [data-stage] h2 { position: sticky; top: calc(var(--rest) + var(--slack, 0px)); align-self: start; justify-self: start; background: var(--paper); }
+  /* The last title stays where it is: the car stops there. */
+  [data-stage='pit'] h2 { position: static; }
+  @media (width >= 60rem) { [data-stage] h2 { width: 13rem; text-align: center; } }
+  /* On small screens the lane is narrow, so titles turn to follow the car. */
+  @media (width < 60rem) {
+    [data-stage] { grid-template-columns: var(--lane-width) minmax(0, 1fr); gap: var(--space-2); }
+    [data-stage] h2 { writing-mode: vertical-rl; width: var(--lane-width); line-height: var(--lane-width); }
+  }
+
+  [data-stage='start'] { position: relative; border-top-color: transparent; }
+  .start-line { position: absolute; inset: -1px 0 auto; }
+
+  /*
+    Links land where the title is hooked to the car, not where the two are passing each other.
+    That is the title's resting place, less where it would be without a tow, and a little further
+    so the rope is tight.
+  */
+  :global(tow-car[data-ready]) [data-stage]:not([data-stage='formation']) {
+    --tighten: 3px;
+    scroll-margin-top: calc(var(--rest) + var(--slack, 0px) - var(--pad) - var(--header) - var(--space-4) - var(--tighten));
+  }
+</style>

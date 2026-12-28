@@ -1,0 +1,18 @@
+---
+import GpPlot from '../components/GpPlot.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="404">
+  <div class="wrap">
+    <h1>404: no data here</h1>
+    <p>This address was never observed, so all I can offer is the prior. <a href="/">Back to the data</a></p>
+  </div>
+  <div class="figure"><GpPlot figure="extrapolation" label="A Gaussian process returning to its prior far from data." /></div>
+</Base>
+
+<style>
+  .wrap { padding-block: var(--space-6) var(--space-4); }
+  h1 { margin-bottom: var(--space-3); }
+  .figure { height: 45vh; }
+</style>

@@ -1,0 +1,160 @@
+---
+/** Internal: the rules of the site, drawn with its real tokens and parts. Not in the public build. */
+import CarDrawing from '../components/CarDrawing.astro';
+import GpPlot from '../components/GpPlot.astro';
+import Section from '../components/Section.astro';
+import Base from '../layouts/Base.astro';
+
+const colors = [
+  ['--paper', 'Background'],
+  ['--ink', 'Text, lines, tires'],
+  ['--muted', 'Secondary text, axes, the lane'],
+  ['--rule', 'Hairlines between rows and sections'],
+  ['--wash', 'Behind code'],
+  ['--red', 'The only accent'],
+  ['--gp-mean', 'Mean: what we expect'],
+  ['--gp-sample', 'Samples: what could happen'],
+  ['--gp-band', 'Two sigma: how unsure we are'],
+  ['--purple', 'A finished sector, nothing else'],
+];
+const type = [
+  ['--text-xxl', 'Michele Liverani', 'sans'],
+  ['--text-xl', '> SKILL.md', 'mono'],
+  ['--text-l', 'Data Science Manager', 'sans'],
+  ['--text-m', 'Body text is set in Inter, in lines of about 65 characters.', 'sans'],
+  ['--text-s', 'n = 5   log p(y|X) = -3.18', 'mono'],
+];
+const spaces = [1, 2, 3, 4, 5, 6, 7];
+---
+
+<Base title="Design rules" description="Internal design rules of the site.">
+  <div class="wrap top">
+    <h1>Design rules</h1>
+    <p>
+      Internal. Paper, ink and one red. Black is what I know, red is what I don’t: the mean of a Gaussian process
+      is black, its variance and its samples are red. Everything on the site looks drawn by the same pen as that figure.
+    </p>
+  </div>
+
+  <Section id="color" title="color">
+    <ul class="colors">
+      {colors.map(([token, use]) => (
+        <li><span class="swatch" style={`background:var(${token})`} /><code class="mono">{token}</code><span class="muted">{use}</span></li>
+      ))}
+    </ul>
+    <ul class="prose">
+      <li>Use the tokens, never raw values. Each one has a light and a dark version.</li>
+      <li>Red is for the accent: samples, the prompt sign, links, the role under the name, the car.</li>
+      <li>Purple is the one exception, borrowed from Formula 1 timing. It appears on the sector dots only.</li>
+      <li>On a dark page the mean turns white, because black would disappear.</li>
+    </ul>
+  </Section>
+
+  <Section id="type" title="type">
+    <ul class="type">
+      {type.map(([token, sample, family]) => (
+        <li>
+          <code class="mono muted">{token}, {family}</code>
+          <p style={`font-size:var(${token});font-family:var(--${family})`}>{sample}</p>
+        </li>
+      ))}
+    </ul>
+    <ul class="prose">
+      <li>Inter is for reading. JetBrains Mono is for anything a machine could have printed: section names, numbers, dates, commands.</li>
+      <li>Section titles are large, lowercase and mono, after a heavier red prompt sign.</li>
+    </ul>
+  </Section>
+
+  <Section id="layout" title="layout">
+    <ul class="space">
+      {spaces.map((n) => <li><code class="mono muted">--space-{n}</code><span style={`width:var(--space-${n})`} /></li>)}
+    </ul>
+    <ul class="prose">
+      <li>The page has two columns: the lane, with the titles and the car, and the content. Nothing in the lane may touch the text.</li>
+      <li>From 60rem the lane is 16rem wide and titles are horizontal. Below that it is 3rem and titles turn to follow the car.</li>
+      <li>There are three breakpoints: 34, 50 and 60rem. What each one is for is in <code>src/styles/tokens.css</code>.</li>
+      <li>On small screens, content that does not fill its column is centered in it. Never leave everything on one side.</li>
+      <li>Check 320, 390, 768, 960, 1280 and 1920 px, and a short phone (375 by 667), in Chromium and WebKit.</li>
+    </ul>
+  </Section>
+
+  <Section id="figure" title="figure">
+    <div class="demo"><GpPlot figure="extrapolation" label="Figure anatomy: black mean, red two-sigma band, thin red samples and ringed observations." /></div>
+    <ul class="prose">
+      <li>The mean is the thickest line and always on top. Samples are thin and translucent. Observations are rings.</li>
+      <li>Every curve is a true posterior sample at every scroll and pointer position. Nothing is faked for looks.</li>
+      <li>On load, the past observations arrive by themselves in three seconds.</li>
+      <li>Scrolling and hovering only move the samples. The figure rests when you do.</li>
+      <li>Visitors can add data after today only. The past is already observed.</li>
+    </ul>
+  </Section>
+
+  <Section id="drawings" title="drawings">
+    <div class="parts">
+      <figure><div class="car"><CarDrawing /></div><figcaption class="mono muted">the car</figcaption></figure>
+      <figure>
+        <svg class="drawing crew" viewBox="-9 -13 22 26" aria-hidden="true">
+          <path class="arms" d="M0 -7L11 -4M0 7L11 4" /><ellipse class="body" rx="5" ry="10" /><circle class="head" r="4.5" />
+        </svg>
+        <figcaption class="mono muted">one of the crew</figcaption>
+      </figure>
+      <figure><div class="dots" aria-hidden="true"><i data-done></i><i data-done></i><i></i></div><figcaption class="mono muted">sector dots</figcaption></figure>
+      <figure><div class="start checkers"></div><figcaption class="mono muted">start line</figcaption></figure>
+    </div>
+    <ul class="prose">
+      <li>Flat red shapes, ink lines and rings, as in the figure. No pixel art, gradients, shadows or textures.</li>
+      <li>The race runs once down the page: first title, start line, one dot per section, pit stop next to the portrait.</li>
+      <li>A dot turns purple when its section ends, and stays purple and in view.</li>
+    </ul>
+  </Section>
+
+  <Section id="motion" title="motion">
+    <ul class="prose">
+      <li>Scrolling comes first. What follows the scroll is placed by CSS <code>position: sticky</code>, never by a script on every frame.</li>
+      <li>Scripts react to events only: a title dropped, a section finished, the car parked.</li>
+      <li>Effects are short, happen once and mean something. Nothing loops except the cursor.</li>
+      <li>With reduced motion, figures are finished and still, and the pit stop is instant.</li>
+      <li>Without JavaScript, all the content and the finished figure are still there.</li>
+    </ul>
+  </Section>
+
+  <Section id="voice" title="voice">
+    <ul class="prose">
+      <li>Short, plain and exact, with dry humor. One joke per section at most.</li>
+      <li>Only claims that are on the CV. No invented projects, numbers or posts.</li>
+      <li>SKILL.md lists skills in general terms. It never says what was built, for whom, with what data or at what scale.</li>
+      <li>The name is always near the handle: Michele Liverani, ml-itl. The joke about it uses generic code and names no framework.</li>
+      <li>Contact goes through LinkedIn. No email address or phone number, anywhere.</li>
+    </ul>
+  </Section>
+
+  <Section id="controls" title="controls">
+    <p class="row"><button class="button" type="button">resample</button> <a href="#controls">A link</a></p>
+    <ul class="prose">
+      <li>Buttons are mono, with a thin border that turns red on hover. Links have a red underline.</li>
+      <li>Everything works with a keyboard, and focus is always visible.</li>
+    </ul>
+  </Section>
+</Base>
+
+<style>
+  .top { padding-block: var(--space-6); }
+  h1 { margin-bottom: var(--space-3); }
+  .top p { max-width: var(--measure); font-size: var(--text-l); line-height: 1.5; }
+  .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-4); }
+  .colors li { display: grid; align-content: start; gap: var(--space-1); }
+  .colors .muted { font-size: var(--text-s); }
+  .swatch { height: 5rem; border: 1px solid var(--rule); border-radius: 3px; }
+  .type li { padding-bottom: var(--space-4); }
+  .type p { line-height: 1.2; white-space: pre-wrap; }
+  .space li { display: grid; grid-template-columns: 8rem 1fr; align-items: center; }
+  .space span { height: 0.75rem; background: var(--red); }
+  .prose:not(:first-child) { margin-top: var(--space-4); }
+  .demo { height: 18rem; }
+  .parts { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: end; }
+  .parts figure { display: grid; gap: var(--space-3); justify-items: center; }
+  .car { width: 5rem; }
+  .crew { width: 4rem; }
+  .start { width: 12rem; }
+  .row { display: flex; align-items: center; gap: var(--space-4); }
+</style>

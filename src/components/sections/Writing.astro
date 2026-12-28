@@ -1,0 +1,21 @@
+---
+import { getPosts } from '../../lib/content';
+import { formatDate } from '../../lib/dates';
+
+const posts = await getPosts();
+---
+
+<ul>
+  {posts.map(({ id, data }) => (
+    <li>
+      <time class="mono muted" datetime={formatDate(data.date)}>{formatDate(data.date)}</time>
+      <h3><a href={`/writing/${id}/`}>{data.title}</a></h3>
+      <p class="muted">{data.summary}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li + li { margin-top: var(--space-4); }
+  h3 { font-size: var(--text-l); }
+</style>

@@ -1,0 +1,61 @@
+---
+import { site } from '../../config/site';
+import { decisions, request, waiting } from '../../data/handle';
+---
+
+<div class="name">
+  <p class="lead"><strong>{site.meaning}.</strong> Both of them.</p>
+  <p class="text">
+    Careful AI systems keep a human in the loop, or HITL: the agent proposes, a person signs it off. Swap the H for
+    my initials and you get <span class="handle mono">{site.handle}</span>. One ML is machine learning. The other is me.
+  </p>
+
+  <pre class="code mono" tabindex="0" aria-label="The handle, explained in Python"><code>class <b>MLInTheLoop</b>(HumanInTheLoop):
+    <i>"""A human, with a name."""</i>
+    human = <b>"{site.name}"</b>
+
+agent = Agent(
+    model=ml,                <i># machine</i>
+    tools=[remove_error_bars],
+    approval=MLInTheLoop(),  <i># human</i>
+)</code></pre>
+
+  <div class="request">
+    <p class="mono"><span class="muted">The agent wants to run</span> <b>{request.call}</b></p>
+    <p class="mono muted">Reason: {request.reason}</p>
+    <div class="decisions" role="group" aria-label="Your decision">
+      {Object.entries(decisions).map(([name, reply]) => (
+        <button class="button" type="button" data-reply={reply} aria-pressed="false">{name}</button>
+      ))}
+    </div>
+    <p class="reply mono"><span class="prompt" aria-hidden="true">&gt;</span> <span role="status">{waiting}</span></p>
+  </div>
+</div>
+
+<script>
+  const request = document.querySelector('.request')!;
+  const status = request.querySelector('[role="status"]')!;
+  const buttons = request.querySelectorAll<HTMLButtonElement>('[data-reply]');
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      status.textContent = button.dataset.reply!;
+      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    }),
+  );
+</script>
+
+<style>
+  .name { display: grid; gap: var(--space-4); min-width: 0; }
+  .lead { line-height: 1.3; }
+  .text { max-width: var(--measure); }
+  .handle { white-space: nowrap; }
+  @media (width < 34rem) { pre { font-size: 0.75rem; } }
+  .request { display: grid; gap: var(--space-2); }
+  .request b { overflow-wrap: anywhere; }
+  .decisions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2); }
+  .decisions [aria-pressed='true'] { border-color: var(--red); color: var(--red); }
+  /* Room for two lines, so the page does not jump when the answer changes. */
+  .reply { min-height: 3.2em; max-width: var(--measure); }
+  /* Without scripts nobody can answer, so the agent just waits. */
+  :global(html:not([data-js])) .decisions { display: none; }
+</style>

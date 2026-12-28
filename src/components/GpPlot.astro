@@ -1,0 +1,118 @@
+---
+import { figures, type FigureName } from '../data/figures';
+import { decimalYear } from '../lib/dates';
+import { VIEW, axisTicks, figurePaths, toPercent } from '../lib/gp/figure';
+import { GaussianProcess } from '../lib/gp/gp';
+import { observe } from '../lib/gp/intro';
+
+interface Props {
+  figure: FigureName;
+  label: string;
+  /** Lets visitors preview and add points beyond today. The x axis must be in years. */
+  interactive?: boolean;
+  /** Plays the observations in, one by one, when the figure is first seen. */
+  intro?: boolean;
+  /** Tick spacing on the x axis. No axis when omitted. */
+  ticks?: number;
+}
+const { figure, label, interactive = false, intro = false, ticks } = Astro.props;
+const { gp: options, frame, points } = figures[figure];
+const gp = new GaussianProcess(options);
+const paths = figurePaths(gp.xs, gp.posterior(observe(points)), frame);
+const left = (x: number) => `${toPercent(x, frame.x)}%`;
+const bottom = (y: number) => `${toPercent(y, frame.y)}%`;
+// The mean climbs to the right, so labels above it extend left and labels below it extend right.
+const labelSide = (i: number) => (i === 0 ? 'first' : i % 2 ? 'below' : 'above');
+---
+
+<div class="plot">
+  <gp-plot
+    data-figure={figure}
+    data-interactive={interactive || undefined}
+    data-intro={intro || undefined}
+    style={interactive ? `--today: ${left(decimalYear(new Date()))}` : undefined}
+  >
+    <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} preserveAspectRatio="none" role="img" aria-label={label}>
+      <path data-band d={paths.band} />
+      {paths.samples.map((d) => <path data-sample d={d} />)}
+      <path data-mean d={paths.mean} />
+    </svg>
+    {interactive && <span class="today" aria-hidden="true"><span>today</span></span>}
+    {points.map(({ x, y, label }, i) => (
+      <span class="point" data-point data-latest={i === points.length - 1 || undefined} style={`left:${left(x)};bottom:${bottom(y)}`}>
+        <span class="dot" />
+        {label && <span class:list={['label', labelSide(i)]}>{label}</span>}
+      </span>
+    ))}
+    <span data-added></span>
+  </gp-plot>
+  {ticks && (
+    <div class="axis mono muted" aria-hidden="true">
+      {axisTicks(frame, ticks).map((x) => <span style={`left:${left(x)}`}>{x}</span>)}
+    </div>
+  )}
+</div>
+
+<script>
+  import '../elements/gp-plot/gp-plot';
+</script>
+
+<style>
+  .plot { display: flex; flex-direction: column; height: 100%; }
+  gp-plot { display: block; position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  gp-plot[data-previewing] { cursor: crosshair; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  [data-band] { fill: var(--gp-band); }
+  [data-sample] { stroke: var(--gp-sample); stroke-width: 1.25; opacity: 0.6; }
+  [data-mean] { stroke: var(--gp-mean); stroke-width: 2.75; }
+
+  .point { position: absolute; opacity: var(--seen, 1); pointer-events: none; }
+  /* Global, because the script adds more dots: .own for visitor points and .ghost for a preview. */
+  gp-plot :global(.dot) {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    translate: -50% 50%;
+    border: 3px solid var(--gp-mean);
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 0 0 0 2px var(--paper);
+    pointer-events: none;
+  }
+  .point .dot { left: 0; bottom: 0; }
+  gp-plot :global(.own) { background: var(--red); }
+  gp-plot :global(.ghost) { border-style: dashed; border-width: 2px; width: 17px; height: 17px; background: none; box-shadow: none; }
+
+  .label {
+    position: absolute;
+    white-space: nowrap;
+    font-size: var(--text-s);
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 0.1em 0.3em;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+  }
+  .below { left: 0.6rem; top: 0.7rem; }
+  .above { right: 0.2rem; bottom: 1rem; }
+  .first { left: -0.5rem; bottom: 2rem; }
+
+  .today { position: absolute; inset-block: 0; left: var(--today); border-left: 1px dashed var(--muted); pointer-events: none; }
+  .today span { position: absolute; right: 0.5rem; bottom: 0.4rem; font: var(--text-s) / 1 var(--mono); color: var(--muted); }
+
+  .axis { position: relative; height: 1.75rem; border-top: 1px solid var(--rule); }
+  .axis span { position: absolute; top: 0.35rem; translate: -50% 0; line-height: 1; }
+
+  /* Hide the finished figure until its intro starts, so it does not flash. Without scripts it shows. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-js]) gp-plot[data-intro]:not([data-ready]) { visibility: hidden; }
+  }
+
+  /* No room for every label: only the latest point has one. */
+  @media (width < 50rem) {
+    .point:not([data-latest]) .label { display: none; }
+    .axis span:nth-child(even) { display: none; }
+  }
+  @media (hover: none) { gp-plot[data-interactive] { touch-action: pan-y; } }
+</style>

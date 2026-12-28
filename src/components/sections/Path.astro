@@ -1,0 +1,19 @@
+---
+import { career } from '../../data/career';
+import Row from '../Row.astro';
+---
+
+<ol>
+  {career.toReversed().map(({ title, place, period, note }) => (
+    <Row>
+      <p slot="lead" class="period mono muted">{period}</p>
+      <h3>{title}</h3>
+      <p class="muted">{place}</p>
+      <p>{note}</p>
+    </Row>
+  ))}
+</ol>
+
+<style>
+  .period { line-height: 1.7; }
+</style>

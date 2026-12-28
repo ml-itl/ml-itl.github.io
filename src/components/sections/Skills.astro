@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import { note, skill } from '../../data/skill';
+import { getSkills } from '../../lib/content';
+import Row from '../Row.astro';
+
+const skills = await Promise.all((await getSkills()).map(async (entry) => ({ ...entry.data, ...(await render(entry)) })));
+---
+
+<pre class="code mono">---
+name: <b>{skill.name}</b>
+description: {skill.description}
+disable-model-invocation: {skill['disable-model-invocation']} <i>{note}</i>
+---</pre>
+<ul>
+  {skills.map(({ title, tags, Content }) => (
+    <Row>
+      <h3 slot="lead">{title}</h3>
+      <Content />
+      <p class="tags mono muted">{tags.join(', ')}</p>
+    </Row>
+  ))}
+</ul>
+
+<style>
+  pre { margin-bottom: var(--space-5); white-space: pre-wrap; }
+  .tags { margin-top: var(--space-2); }
+</style>

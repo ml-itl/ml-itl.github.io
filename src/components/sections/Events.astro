@@ -1,0 +1,14 @@
+---
+import { events } from '../../data/events';
+import Row from '../Row.astro';
+---
+
+<ul>
+  {events.map(({ title, where, role, note }) => (
+    <Row>
+      <h3 slot="lead">{title}</h3>
+      <p>{role}, {where}</p>
+      {note && <p class="muted">{note}</p>}
+    </Row>
+  ))}
+</ul>

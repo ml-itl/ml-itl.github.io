@@ -1,0 +1,18 @@
+---
+import GpPlot from './GpPlot.astro';
+---
+
+<footer>
+  <div class="figure">
+    <GpPlot figure="extrapolation" label="A Gaussian process far from its data: the samples fan out and the band widens back to the prior." />
+  </div>
+  <p class="wrap mono muted">Far from the data, the honest answer is a wide band.</p>
+</footer>
+
+<style>
+  /* Just tall enough for the pit stop to scroll up to the car: tow-car.ts sets --tow-runout. */
+  footer { display: flex; flex-direction: column; min-height: calc(100lvh - var(--tow-runout, 100lvh)); padding-bottom: var(--space-4); }
+  .figure { flex: 1 0 16rem; min-height: 0; margin-bottom: var(--space-4); }
+  /* On short screens the figure gives way, so the contact links stay in view at the end. */
+  @media (height < 44rem) { .figure { flex-basis: 4rem; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import Footer from '../components/Footer.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import TowCar from '../components/TowCar.astro';
+import Contact from '../components/sections/Contact.astro';
+import Events from '../components/sections/Events.astro';
+import Name from '../components/sections/Name.astro';
+import Path from '../components/sections/Path.astro';
+import Skills from '../components/sections/Skills.astro';
+import Writing from '../components/sections/Writing.astro';
+import type { SectionId } from '../config/sections';
+import Base from '../layouts/Base.astro';
+import { getSections } from '../lib/content';
+import { stageOf } from '../lib/tow/tow';
+
+const components = {
+  name: Name,
+  skill: Skills,
+  path: Path,
+  writing: Writing,
+  events: Events,
+  contact: Contact,
+} satisfies Record<SectionId, unknown>;
+
+const sections = (await getSections()).map(({ id, title }, i, { length }) => ({
+  id,
+  title,
+  stage: stageOf(i, length),
+  Content: components[id],
+}));
+---
+
+<Base>
+  <Hero />
+  <TowCar sectors={sections.length - 2}>
+    {sections.map(({ Content, ...section }) => <Section {...section}><Content /></Section>)}
+  </TowCar>
+  <Footer slot="footer" />
+</Base>

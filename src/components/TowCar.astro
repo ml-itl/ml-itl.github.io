@@ -1,0 +1,97 @@
+---
+import '../styles/drawing.css';
+import CarDrawing from './CarDrawing.astro';
+
+/**
+ * A car that tows the titles of the sections inside it down the page, to a pit stop at the last
+ * one. Give each <Section> its stage. The measuring is in src/elements/tow-car.ts.
+ */
+interface Props {
+  /** Sections between the formation lap and the pit. Each gets a dot. */
+  sectors: number;
+}
+const { sectors } = Astro.props;
+
+/** The crew: where they work around the car, where they wait below it, and the way they face. */
+const crew = [
+  ...[24, 56, 88].flatMap((y, i) => {
+    const member = { y, wait: 150 + i * 26, gun: i !== 1 };
+    return [
+      { ...member, x: -17, turn: 0 },
+      { ...member, x: 77, turn: 180 },
+    ];
+  }),
+  { x: 30, y: 134, wait: 176, turn: -90, gun: false },
+];
+---
+
+<tow-car>
+  <slot />
+  <div class="layer lane" aria-hidden="true"></div>
+  <div class="layer rail" aria-hidden="true">
+    <div class="car"><CarDrawing /></div>
+  </div>
+  <div class="layer pit" aria-hidden="true">
+    <svg class="drawing" viewBox="-32 0 124 230">
+      {crew.map(({ x, y, wait, turn, gun }) => (
+        <g class:list={['member', { gun }]} style={`--x:${x}px;--y:${y}px;--wait:${wait}px`}>
+          <g transform={`rotate(${turn})`}>
+            <path class="arms" d="M0 -7L11 -4M0 7L11 4" />
+            <ellipse class="body" rx="5" ry="10" />
+            <circle class="head" r="4.5" />
+          </g>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <div class="layer board" aria-hidden="true">
+    <div class="dots">{Array.from({ length: sectors }, () => <i />)}</div>
+  </div>
+</tow-car>
+
+<script>
+  import '../elements/tow-car';
+</script>
+
+<style>
+  tow-car {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    /* Size of one drawing unit, length of the rope, and where a towed title rests below the header. */
+    --unit: 0.5px;
+    --rope: 1.25rem;
+    --rest: calc(var(--header) + 3.25rem);
+    /* Width of the lane on small screens. */
+    --lane-width: 3rem;
+  }
+  @media (width >= 60rem) { tow-car { --unit: 0.8px; --rope: 1.75rem; } }
+
+  /* Everything in the lane is centered on it, and hidden until tow-car.ts has measured the page. */
+  .layer { position: absolute; left: var(--lane); translate: -50% 0; pointer-events: none; visibility: hidden; }
+  tow-car[data-ready] .layer { visibility: visible; }
+
+  .lane, .rail { top: var(--lane-start); height: calc(var(--lane-end) - var(--lane-start)); }
+  .lane { z-index: -1; border-left: 1px dashed var(--muted); }
+
+  /* The car sticks to the screen while its rail, which spans the lane, scrolls by. */
+  .rail { z-index: 2; }
+  .car { position: sticky; top: calc(var(--rest) + var(--tallest, 0px)); padding-top: var(--rope); }
+  .car :global(svg) { width: calc(60 * var(--unit)); height: calc(120 * var(--unit)); }
+  .car::before { content: ''; position: absolute; top: 0; left: 50%; height: calc(var(--rope) + 2px); border-left: 2px solid var(--ink); margin-left: -1px; opacity: 0; }
+  tow-car[data-towing] .car::before { opacity: 1; }
+
+  .pit { z-index: 1; top: calc(var(--lane-end) - 120 * var(--unit)); }
+  .pit svg { width: calc(124 * var(--unit)); height: calc(230 * var(--unit)); }
+  .member { transform: translate(var(--x), var(--wait)); }
+  tow-car[data-parked] .member { transform: translate(var(--x), var(--y)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .member { transition: transform 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+    tow-car[data-parked] .gun > g { animation: gun 0.16s 0.45s 8 alternate; }
+  }
+  @keyframes gun { to { translate: 0 2px; } }
+
+  /* The dots stay under the header from the start line to the last title. */
+  .board { --gap: 2.5rem; z-index: 1; top: calc(var(--start-line) + var(--gap)); height: calc(var(--last-title) - var(--start-line) - var(--gap)); }
+  .dots { position: sticky; top: calc(var(--header) + 0.75rem); padding: 4px 0; background: var(--paper); }
+</style>

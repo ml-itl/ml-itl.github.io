@@ -1,0 +1,15 @@
+---
+/** A list item with a short lead on the left and its details on the right, stacked on small screens. */
+---
+
+<li>
+  <slot name="lead" />
+  <div><slot /></div>
+</li>
+
+<style>
+  li { display: grid; gap: var(--space-2) var(--space-5); padding-block: var(--space-4); border-top: 1px solid var(--rule); }
+  li:first-child { border-top: 0; padding-top: 0; }
+  li :global(h3) { font-size: 1.125rem; line-height: 1.35; }
+  @media (width >= 50rem) { li { grid-template-columns: 15rem 1fr; } }
+</style>

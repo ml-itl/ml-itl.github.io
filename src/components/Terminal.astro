@@ -1,0 +1,128 @@
+---
+import { site } from '../config/site';
+import { getSections } from '../lib/content';
+
+const sections = await getSections();
+---
+
+<dialog id="terminal" aria-label="Terminal" data-sections={sections.map(({ id }) => id).join(' ')}>
+  <div class="log mono" role="log" tabindex="0" aria-label="Terminal output"><p>{site.handle}. Type help, or exit to leave.</p></div>
+  <form method="dialog" class="mono">
+    <label class="prompt" for="command"><span aria-hidden="true">&gt;</span><span class="sr-only">Command</span></label>
+    <input id="command" name="command" autocomplete="off" autocapitalize="off" spellcheck="false" />
+  </form>
+</dialog>
+
+<script>
+  import { sections } from '../config/sections';
+  import { site } from '../config/site';
+  import { figures } from '../data/figures';
+  import { decimalYear } from '../lib/dates';
+  import { run, type Action, type Context } from '../lib/terminal/run';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#terminal')!;
+  const log = dialog.querySelector('.log')!;
+  const form = dialog.querySelector('form')!;
+  const input = dialog.querySelector('input')!;
+
+  const shown = dialog.dataset.sections!.split(' ');
+  const { frame } = figures.hero;
+  const context: Context = {
+    ...site,
+    sections: sections.filter(({ id }) => shown.includes(id)),
+    range: { x: [decimalYear(new Date()), frame.x[1]], y: frame.y },
+  };
+
+  const history: string[] = [];
+  let cursor = 0;
+
+  function print(text: string, className = '') {
+    const line = document.createElement('p');
+    line.textContent = text;
+    line.className = className;
+    log.append(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function open() {
+    if (!dialog.open) dialog.showModal();
+    input.focus();
+  }
+
+  function goTo(section: string) {
+    dialog.close();
+    if (document.getElementById(section)) location.hash = section;
+    else location.href = `/#${section}`;
+  }
+
+  function perform(action: Action) {
+    switch (action.type) {
+      case 'goto':
+        return goTo(action.section);
+      case 'open':
+        window.open(action.url, '_blank', 'noopener');
+        return;
+      case 'close':
+        return dialog.close();
+      case 'resample':
+      case 'observe': {
+        const plot = document.querySelector<HTMLElementTagNameMap['gp-plot']>('gp-plot[data-interactive]');
+        if (!plot) print('No figure on this page. It lives on the home page.');
+        else if (action.type === 'resample') plot.resample();
+        else plot.observe(action);
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-terminal-open]').forEach((button) => button.addEventListener('click', open));
+  document.addEventListener('keydown', (event) => {
+    const typing = event.target instanceof HTMLElement && event.target.matches('input, textarea, [contenteditable]');
+    if (event.key !== '/' || typing || event.metaKey || event.ctrlKey || event.altKey) return;
+    event.preventDefault();
+    open();
+  });
+  // A click on the backdrop lands on the dialog itself.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const command = input.value.trim();
+    input.value = '';
+    if (!command) return;
+    history.push(command);
+    cursor = history.length;
+    print(`> ${command}`, 'echo');
+    const { lines, action } = run(command, context);
+    lines.forEach((line) => print(line));
+    if (action) perform(action);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    cursor = Math.min(history.length, Math.max(0, cursor + (event.key === 'ArrowUp' ? -1 : 1)));
+    input.value = history[cursor] ?? '';
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(42rem, 100% - 2 * var(--gutter));
+    margin: auto auto var(--space-5);
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  /* Faint enough to watch the figure react behind it. */
+  dialog::backdrop { background: rgb(0 0 0 / 0.12); }
+  .log { height: 14rem; overflow-y: auto; padding: var(--space-3); line-height: 1.55; }
+  .log :global(p) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .log :global(.echo) { color: var(--red); }
+  form { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3); border-top: 1px solid var(--rule); }
+  form:focus-within { box-shadow: inset 0 2px var(--red); }
+  /* 16px stops iOS from zooming in. */
+  input { flex: 1; min-width: 0; font: 400 1rem var(--mono); color: inherit; background: none; border: 0; outline: 0; caret-color: var(--red); }
+</style>
